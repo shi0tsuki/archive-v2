@@ -10,7 +10,7 @@
 
 适用于 Windows 10/11 x64 + NVIDIA 显卡（CUDA 12）用户，无需安装 Python 或配置环境。
 
-1. 从 [Releases](https://github.com/shi0tsuki/archive-v2/releases/latest) 下载最新最小交付包（`干部人事档案智能整档V2.0_部署包_*.zip`），也可使用仓库内打包脚本自行生成（见下方“打包最小交付包”）。
+1. 从 [Releases](https://github.com/shi0tsuki/archive-v2/releases/latest) 下载最新最小交付包（Release 附件名为 `archive-v2-v2.0.0-minimal-deploy-bundle-*.zip`，解压后目录为 `干部人事档案智能整档V2.0/`），也可使用仓库内打包脚本自行生成（见下方“打包最小交付包”）。
 2. 解压到非系统盘（建议预留 ≥ 15 GB 空间），双击 `1_一键部署与环境体检.exe`。
 3. 程序会自动完成环境自检，并从国内免代理镜像（ModelScope / hf-mirror / gh-proxy / 清华 PyPI）联网下载约 8 GB 运行时（模型、llama.cpp、便携 Python 与依赖），全程显示进度条与日志。
 4. 部署完成后点击「启动软件」，或双击 `开始整理V2.bat` 即可使用。
