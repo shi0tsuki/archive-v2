@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CadreArchiveClassificationV2",
+  "description": "干部人事档案V2.0 生产级单轮分类、业务剔除与同页多日期落款时间强约束 Schema（已修复 [0-9] 正则与 maxItems=12 防截断）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "category_no",
+    "sub_category",
+    "is_excluded",
+    "exclude_reason",
+    "standard_title",
+    "document_date",
+    "date_candidates",
+    "person_name_detected",
+    "confidence",
+    "ambiguous_reason"
+  ],
+  "properties": {
+    "category_no": {
+      "description": "2018《干部人事档案工作条例》十大类编号（1-10）或剔除标识 EXCLUDE",
+      "enum": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, "EXCLUDE"]
+    },
+    "sub_category": {
+      "description": "第4/9类二级子目（4-1~4-4, 9-1~9-4）；其余类别或剔除件为 null",
+      "enum": ["4-1", "4-2", "4-3", "4-4", "9-1", "9-2", "9-3", "9-4", null]
+    },
+    "is_excluded": {
+      "description": "是否属于业务剔除隔离池件",
+      "type": "boolean"
+    },
+    "exclude_reason": {
+      "description": "当 is_excluded 为 true 时填写具体剔除口径（简短一句），否则为 null",
+      "type": ["string", "null"],
+      "maxLength": 120
+    },
+    "standard_title": {
+      "description": "规范化材料题名（用于直接填入《卷内目录》）",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "document_date": {
+      "description": "按策略选定的末页最终审批/落款日期（YYYY-MM-DD、YYYY-MM 或 YYYY）；无法确定时为 null",
+      "type": ["string", "null"],
+      "pattern": "^([0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?)?$"
+    },
+    "date_candidates": {
+      "description": "材料中出现的全部关键候选日期（最多 12 个，优先保留落款/审批/执行/会议日期）",
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "role", "snippet"],
+        "properties": {
+          "date": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 20
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "final_approval",
+              "execution",
+              "meeting",
+              "department",
+              "hr",
+              "birth",
+              "other"
+            ]
+          },
+          "snippet": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    "person_name_detected": {
+      "description": "表头或基本情况区识别到的档案主体人名（排除父母/配偶/证明人/审批人）；未检出为 null",
+      "type": ["string", "null"]
+    },
+    "confidence": {
+      "description": "整体判别置信度（0.0 到 1.0）",
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "ambiguous_reason": {
+      "description": "低置信、类别冲突或信息缺失说明；清晰无歧义时为 null",
+      "type": ["string", "null"],
+      "maxLength": 160
+    }
+  }
+}

@@ -1,0 +1,31 @@
+# 离线资产与运行时（本地保留，不入库）
+/runtime/
+/models/
+/bin/
+.venv/
+
+# 运行产物与数据
+/workspaces/
+/exports/
+/logs/
+/data/
+/.cache/
+config/rules_history/
+/dist/
+_staging_archive_v2/
+
+# 构建/缓存/交付产物
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.zip
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# IDE/系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

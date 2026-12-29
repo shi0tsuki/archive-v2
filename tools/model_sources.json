@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "llama_cpp": {
+    "kind": "llama_zip",
+    "target": ".cache/downloads/llama-b13604-bin-win-cuda-12.4-x64.zip",
+    "extract_to": "bin/llama-cpp",
+    "size": 407689880,
+    "sha256": "0e3587891f9b253b8741bae25b2d83813d7fda4d412f90b954a412f5ee93d8de",
+    "urls": [
+      "https://gh-proxy.com/https://github.com/ggml-org/llama.cpp/releases/download/b13604/llama-b13604-bin-win-cuda-12.4-x64.zip",
+      "https://github.com/ggml-org/llama.cpp/releases/download/b13604/llama-b13604-bin-win-cuda-12.4-x64.zip"
+    ]
+  },
+  "models": [
+    {
+      "group": "ocr",
+      "target": "models/ocr/PP-OCRv5/cls/ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx",
+      "size": 1018508,
+      "sha256": "54379ae5174d026780215fc748a7f31910dee36818e63d49e17dc598ecc82df7",
+      "urls": [
+        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/cls/ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx",
+        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv5/cls/ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx",
+        "https://hf-mirror.com/RapidAI/RapidOCR/resolve/main/onnx/PP-OCRv5/cls/ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx"
+      ]
+    },
+    {
+      "group": "ocr",
+      "target": "models/ocr/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx",
+      "size": 4819576,
+      "sha256": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae",
+      "urls": [
+        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx",
+        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx",
+        "https://hf-mirror.com/RapidAI/RapidOCR/resolve/main/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx"
+      ]
+    },
+    {
+      "group": "ocr",
+      "target": "models/ocr/PP-OCRv5/rec/ch_PP-OCRv5_rec_mobile.onnx",
+      "size": 16631306,
+      "sha256": "5825fc7ebf84ae7a412be049820b4d86d77620f204a041697b0494669b1742c5",
+      "urls": [
+        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/ch_PP-OCRv5_rec_mobile.onnx",
+        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv5/rec/ch_PP-OCRv5_rec_mobile.onnx",
+        "https://hf-mirror.com/RapidAI/RapidOCR/resolve/main/onnx/PP-OCRv5/rec/ch_PP-OCRv5_rec_mobile.onnx"
+      ]
+    },
+    {
+      "group": "embedding",
+      "target": "models/embedding/bge-small-zh-v1.5/config.json",
+      "size": 716,
+      "sha256": "d4193ead3a810fd694fa8a31d7fc72fbaebc0668b603e398734bf2f6538ff42f",
+      "urls": [
+        "https://www.modelscope.cn/models/Xenova/bge-small-zh-v1.5/resolve/master/config.json",
+        "https://hf-mirror.com/Xenova/bge-small-zh-v1.5/resolve/main/config.json"
+      ]
+    },
+    {
+      "group": "embedding",
+      "target": "models/embedding/bge-small-zh-v1.5/onnx/model.onnx",
+      "size": 94851877,
+      "sha256": "69a0b846f4f116b5e6aabf9546ea6754d02264f3211a13a1bd69b31b8040749a",
+      "urls": [
+        "https://www.modelscope.cn/models/Xenova/bge-small-zh-v1.5/resolve/master/onnx/model.onnx",
+        "https://hf-mirror.com/Xenova/bge-small-zh-v1.5/resolve/main/onnx/model.onnx"
+      ]
+    },
+    {
+      "group": "embedding",
+      "target": "models/embedding/bge-small-zh-v1.5/special_tokens_map.json",
+      "size": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "urls": [
+        "https://www.modelscope.cn/models/Xenova/bge-small-zh-v1.5/resolve/master/special_tokens_map.json",
+        "https://hf-mirror.com/Xenova/bge-small-zh-v1.5/resolve/main/special_tokens_map.json"
+      ]
+    },
+    {
+      "group": "embedding",
+      "target": "models/embedding/bge-small-zh-v1.5/tokenizer.json",
+      "size": 439125,
+      "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
+      "urls": [
+        "https://www.modelscope.cn/models/Xenova/bge-small-zh-v1.5/resolve/master/tokenizer.json",
+        "https://hf-mirror.com/Xenova/bge-small-zh-v1.5/resolve/main/tokenizer.json"
+      ]
+    },
+    {
+      "group": "embedding",
+      "target": "models/embedding/bge-small-zh-v1.5/tokenizer_config.json",
+      "size": 367,
+      "sha256": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a",
+      "urls": [
+        "https://www.modelscope.cn/models/Xenova/bge-small-zh-v1.5/resolve/master/tokenizer_config.json",
+        "https://hf-mirror.com/Xenova/bge-small-zh-v1.5/resolve/main/tokenizer_config.json"
+      ]
+    },
+    {
+      "group": "embedding",
+      "target": "models/embedding/bge-small-zh-v1.5/vocab.txt",
+      "size": 109540,
+      "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c",
+      "urls": [
+        "https://www.modelscope.cn/models/Xenova/bge-small-zh-v1.5/resolve/master/vocab.txt",
+        "https://hf-mirror.com/Xenova/bge-small-zh-v1.5/resolve/main/vocab.txt"
+      ]
+    },
+    {
+      "group": "reranker",
+      "target": "models/reranker/bge-reranker-v2-m3-ONNX/config.json",
+      "size": 848,
+      "sha256": "122e922dcfed6503c8721e6fe1daf090340c3d95ca7f3aa3a72730b321a51cfd",
+      "urls": [
+        "https://www.modelscope.cn/models/onnx-community/bge-reranker-v2-m3-ONNX/resolve/master/config.json",
+        "https://hf-mirror.com/onnx-community/bge-reranker-v2-m3-ONNX/resolve/main/config.json"
+      ]
+    },
+    {
+      "group": "reranker",
+      "target": "models/reranker/bge-reranker-v2-m3-ONNX/onnx/model_fp16.onnx",
+      "size": 1136209678,
+      "sha256": "9b26f9185d2d26051f724c9fc3565e5d9614a9dd459b784c806c246232a70fe3",
+      "urls": [
+        "https://www.modelscope.cn/models/onnx-community/bge-reranker-v2-m3-ONNX/resolve/master/onnx/model_fp16.onnx",
+        "https://hf-mirror.com/onnx-community/bge-reranker-v2-m3-ONNX/resolve/main/onnx/model_fp16.onnx"
+      ]
+    },
+    {
+      "group": "reranker",
+      "target": "models/reranker/bge-reranker-v2-m3-ONNX/special_tokens_map.json",
+      "size": 964,
+      "sha256": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+      "urls": [
+        "https://www.modelscope.cn/models/onnx-community/bge-reranker-v2-m3-ONNX/resolve/master/special_tokens_map.json",
+        "https://hf-mirror.com/onnx-community/bge-reranker-v2-m3-ONNX/resolve/main/special_tokens_map.json"
+      ]
+    },
+    {
+      "group": "reranker",
+      "target": "models/reranker/bge-reranker-v2-m3-ONNX/tokenizer.json",
+      "size": 17082900,
+      "sha256": "8bf8afbfd11306bd872018c53bfdf2e160a56f8edbcf49933324404791c148d3",
+      "urls": [
+        "https://www.modelscope.cn/models/onnx-community/bge-reranker-v2-m3-ONNX/resolve/master/tokenizer.json",
+        "https://hf-mirror.com/onnx-community/bge-reranker-v2-m3-ONNX/resolve/main/tokenizer.json"
+      ]
+    },
+    {
+      "group": "reranker",
+      "target": "models/reranker/bge-reranker-v2-m3-ONNX/tokenizer_config.json",
+      "size": 1203,
+      "sha256": "b87c8703482b0300d3da30e201519aa641f6a450f5eb5bf1e624afbf70c74d80",
+      "urls": [
+        "https://www.modelscope.cn/models/onnx-community/bge-reranker-v2-m3-ONNX/resolve/master/tokenizer_config.json",
+        "https://hf-mirror.com/onnx-community/bge-reranker-v2-m3-ONNX/resolve/main/tokenizer_config.json"
+      ]
+    },
+    {
+      "group": "llm",
+      "target": "models/llm/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "size": 2497281120,
+      "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+      "urls": [
+        "https://www.modelscope.cn/models/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/master/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+        "https://hf-mirror.com/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+      ]
+    }
+  ]
+}

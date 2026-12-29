@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>干部人事档案智能整档复核台 V2.0（纯离线）</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 顶部主导航栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 4h11l5 5v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>
+        <path d="M14 4v6h6"/>
+        <path d="M8 14h8M8 18h5"/>
+      </svg>
+      <div class="brand-text">
+        <div class="brand-title">干部人事档案智能整档复核台 <span class="badge-ver">V2.0</span></div>
+        <div class="brand-sub">离线本地工作站 · 127.0.0.1 · 严守原图只读</div>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist" aria-label="主功能导航">
+      <button class="nav-tab active" data-view="batches" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
+        <span>批次与监控</span>
+      </button>
+      <button class="nav-tab" data-view="review" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="16" y2="21"/></svg>
+        <span>主复核工作台</span>
+        <span class="nav-badge hidden" id="nav-badge-foreign">0</span>
+      </button>
+      <button class="nav-tab" data-view="clusters" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="12" cy="17" r="3"/><line x1="9.5" y1="8.5" x2="11" y2="14.5"/><line x1="14.5" y1="8.5" x2="13" y2="14.5"/></svg>
+        <span>相似簇批确认</span>
+        <span class="nav-badge warn hidden" id="nav-badge-clusters">0</span>
+      </button>
+      <button class="nav-tab" data-view="rules" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+        <span>规则热配置</span>
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <div class="batch-pill" id="active-batch-pill" title="当前选中批次">
+        <span class="dot offline" id="sse-dot"></span>
+        <select id="global-batch-select" aria-label="选择当前批次">
+          <option value="">暂无批次</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="btn-open-export">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>双轨导出</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主工作区容器 -->
+  <main class="main-container">
+    <!-- ==================== 视图 1：批次队列与实时监控 ==================== -->
+    <section class="view active" id="view-batches">
+      <div class="batches-layout">
+        <div class="batches-left">
+          <div class="card">
+            <div class="card-head">
+              <h2>新建整档批次</h2>
+              <span class="hint">支持首期 10 万份大批量连续挂机 / 日常增量小批</span>
+            </div>
+            <form id="form-create-batch" class="batch-form">
+              <div class="form-row">
+                <label>批次名称</label>
+                <input type="text" id="batch-name" placeholder="例如：2026年12月存量档案整理" required />
+              </div>
+              <div class="form-row">
+                <label>原始档案根目录（一人一文件夹）</label>
+                <input type="text" id="batch-input-root" placeholder="例如：D:\档案数据\原始档案" required />
+              </div>
+              <div class="form-row two-col">
+                <div>
+                  <label>作业模式</label>
+                  <select id="batch-mode">
+                    <option value="bulk">大批量挂机（分阶段 GPU 独占）</option>
+                    <option value="incremental">日常小批增量（快速周转）</option>
+                  </select>
+                </div>
+                <div>
+                  <label>微批人数（大批量推荐 200）</label>
+                  <input type="number" id="batch-chunk-size" value="200" min="1" max="5000" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">创建批次</button>
+                <button type="button" class="btn btn-ghost" id="btn-refresh-batches">刷新列表</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card flex-1">
+            <div class="card-head">
+              <h2>批次队列</h2>
+              <span class="hint" id="batches-count-hint">0 个批次</span>
+            </div>
+            <div class="batch-list" id="batch-list">
+              <div class="empty-state">暂无批次，请先在上方导入原始档案目录。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="batches-right">
+          <div class="card">
+            <div class="card-head">
+              <h2>当前批次流水线状态</h2>
+              <div class="btn-group" id="pipeline-controls">
+                <button class="btn btn-sm btn-primary" id="btn-batch-start">启动</button>
+                <button class="btn btn-sm btn-warn" id="btn-batch-pause">暂停</button>
+                <button class="btn btn-sm btn-ghost" id="btn-batch-resume">断点续传</button>
+              </div>
+            </div>
+            <div class="batch-complete-banner hidden" id="batch-complete-banner">
+              <div class="complete-banner-text">
+                <strong id="complete-banner-title">全部整理完成！</strong>
+                <span id="complete-banner-summary">已就绪，请进入主复核工作台核对。</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-complete-go" id="btn-go-review">一键前往主复核工作台 →</button>
+            </div>
+            <div class="kpi-grid" id="batch-kpi-grid">
+              <div class="kpi-box"><div class="kpi-label">总人数</div><div class="kpi-val" id="kpi-persons">-</div></div>
+              <div class="kpi-box"><div class="kpi-label">总页数</div><div class="kpi-val" id="kpi-pages">-</div></div>
+              <div class="kpi-box"><div class="kpi-label">已过滤纯白页</div><div class="kpi-val accent-yellow" id="kpi-blanks">-</div></div>
+              <div class="kpi-box"><div class="kpi-label">直通率</div><div class="kpi-val accent-green" id="kpi-fastpath">-</div></div>
+              <div class="kpi-box"><div class="kpi-label">待复核份数</div><div class="kpi-val accent-warn" id="kpi-pending">-</div></div>
+              <div class="kpi-box"><div class="kpi-label">异人预警</div><div class="kpi-val accent-red" id="kpi-foreign">-</div></div>
+            </div>
+            <div class="progress-block">
+              <div class="progress-meta">
+                <span id="stage-label">当前阶段：未启动</span>
+                <span id="stage-eta">预计剩余：--</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="stage-progress-fill" style="width:0%"></div>
+              </div>
+              <div class="stage-current-item" id="stage-current-item">
+                <span class="sci-label">当前正在处理：</span>
+                <span class="sci-val ellipsis" id="stage-current-item-text">待机中（暂无活动任务）</span>
+              </div>
+              <div class="stage-steps" id="stage-steps">
+                <span data-stage="import">0 导入质检</span>
+                <span data-stage="ocr">1 GPU OCR</span>
+                <span data-stage="embed">2 向量聚份</span>
+                <span data-stage="rerank">3 重排精聚</span>
+                <span data-stage="llm">4 LLM 精判</span>
+                <span data-stage="numbering">5 规则编号</span>
+                <span data-stage="review">6 人工复核</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>GPU 实时监控（显存 / 温度 / 功耗）</h2>
+              <span class="hint" id="gpu-summary">等待 SSE 遥测数据...</span>
+            </div>
+            <div class="gpu-charts">
+              <div class="chart-wrap">
+                <div class="chart-title">显存占用 (MB)</div>
+                <svg id="svg-gpu-mem" viewBox="0 0 420 110" preserveAspectRatio="none"></svg>
+              </div>
+              <div class="chart-wrap">
+                <div class="chart-title">GPU 温度 (℃)</div>
+                <svg id="svg-gpu-temp" viewBox="0 0 420 110" preserveAspectRatio="none"></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="card flex-1">
+            <div class="card-head">
+              <h2>实时运行日志</h2>
+              <button class="btn btn-xs btn-ghost" id="btn-clear-logs">清空</button>
+            </div>
+            <div class="log-console" id="batch-log-console"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：三栏主复核工作台 ==================== -->
+    <section class="view" id="view-review">
+      <div class="review-grid">
+        <!-- 左栏：人员与异常队列 -->
+        <aside class="review-left">
+          <div class="panel-head">
+            <div class="seg-tabs" id="person-filter-tabs">
+              <button class="seg-btn active" data-filter="pending" title="异人串页置顶 + 低置信 + 未识别日期">异常优先</button>
+              <button class="seg-btn" data-filter="foreign">异人预警</button>
+              <button class="seg-btn" data-filter="all">全量人员</button>
+            </div>
+            <input type="search" id="person-search" placeholder="搜索姓名/文件夹..." />
+          </div>
+          <div class="person-summary" id="person-summary">共 0 人</div>
+          <div class="person-list" id="person-list" tabindex="0"></div>
+          <div class="person-pager">
+            <button class="btn btn-xs btn-ghost" id="btn-person-prev">上一页</button>
+            <span id="person-page-info">1 / 1</span>
+            <button class="btn btn-xs btn-ghost" id="btn-person-next">下一页</button>
+          </div>
+        </aside>
+
+        <!-- 中栏：高清扫描原图预览 -->
+        <div class="review-center">
+          <div class="viewer-toolbar">
+            <div class="viewer-info">
+              <strong id="viewer-person-title">未选择人员</strong>
+              <span class="viewer-sub" id="viewer-page-meta">点击右侧页条或左侧人员开始复核</span>
+            </div>
+            <div class="viewer-tools">
+              <button class="btn btn-xs btn-ghost" id="btn-prev-page" title="上一页 (←)">← 上页</button>
+              <button class="btn btn-xs btn-ghost" id="btn-next-page" title="下一页 (→)">下页 →</button>
+              <span class="divider"></span>
+              <button class="btn btn-xs btn-ghost" id="btn-zoom-out" title="缩小 (右键画布)">-</button>
+              <span class="zoom-label" id="viewer-zoom-label">100%</span>
+              <button class="btn btn-xs btn-ghost" id="btn-zoom-in" title="放大 (滚轮)">+</button>
+              <button class="btn btn-xs btn-ghost" id="btn-zoom-reset" title="重置适配 (0)">适配</button>
+              <span class="divider"></span>
+              <button class="btn btn-xs btn-ghost" id="btn-rotate-left" title="逆时针旋转90°">↺ -90°</button>
+              <button class="btn btn-xs btn-ghost" id="btn-rotate-right" title="顺时针旋转90°">↻ +90°</button>
+              <button class="btn btn-xs btn-ghost" id="btn-fullscreen" title="全屏预览 (F)">全屏</button>
+            </div>
+          </div>
+
+          <div class="viewer-stage" id="viewer-stage">
+            <div class="viewer-empty" id="viewer-empty">请从左侧选择一名人员以预览扫描原图</div>
+            <img id="viewer-img" alt="扫描原图预览" draggable="false" class="hidden" />
+            <div class="viewer-overlay-alert hidden" id="viewer-foreign-banner"></div>
+          </div>
+
+          <div class="viewer-meta-bar" id="viewer-meta-bar">
+            <div class="meta-item"><span class="meta-k">识别题名</span><span class="meta-v" id="meta-title">-</span></div>
+            <div class="meta-item"><span class="meta-k">主体人名</span><span class="meta-v" id="meta-person">-</span></div>
+            <div class="meta-item"><span class="meta-k">落款日期</span><span class="meta-v" id="meta-date">-</span></div>
+            <div class="meta-item"><span class="meta-k">多日期候选</span><span class="meta-v" id="meta-date-cands">-</span></div>
+            <div class="meta-item"><span class="meta-k">来源/置信度</span><span class="meta-v" id="meta-source">-</span></div>
+            <div class="meta-item"><span class="meta-k">OCR摘要</span><span class="meta-v ellipsis" id="meta-preview">-</span></div>
+          </div>
+        </div>
+
+        <!-- 右栏：份/页条编辑与底部剔除隔离池 -->
+        <aside class="review-right">
+          <div class="right-toolbar">
+            <div class="right-title">
+              <span>归档份/页条</span>
+              <span class="hint" id="strip-stats">0 份 · 0 页</span>
+            </div>
+            <div class="right-btns">
+              <button class="btn btn-xs btn-ghost" id="btn-expand-all" title="展开全部大类与材料份">全部展开</button>
+              <button class="btn btn-xs btn-ghost" id="btn-collapse-all" title="折叠全部大类与材料份">全部折叠</button>
+              <button class="btn btn-xs btn-ghost" id="btn-toggle-multiselect" title="开启后点击直接多选，方便整组拖拽">多选开关: 关</button>
+              <button class="btn btn-xs btn-ghost" id="btn-batch-cat" title="批量改类">改类</button>
+              <button class="btn btn-xs btn-ghost" id="btn-split-material" title="从选中页拆出新份">拆份</button>
+              <button class="btn btn-xs btn-ghost" id="btn-merge-materials" title="合并选中的份">合份</button>
+              <button class="btn btn-xs btn-ghost" id="btn-lock-toggle" title="锁定/解锁选中份或页">锁定</button>
+              <button class="btn btn-xs btn-danger" id="btn-exclude-selected" title="移入剔除隔离池">剔除</button>
+            </div>
+          </div>
+
+          <!-- 十大类色标图例 -->
+          <div class="cat-legend" id="cat-legend"></div>
+
+          <!-- 可拖拽份/页条列表 -->
+          <div class="strip-container" id="strip-container">
+            <div class="empty-state">请选择左侧人员</div>
+          </div>
+
+          <!-- 底部折叠剔除隔离池 -->
+          <div class="exclude-pool" id="exclude-pool">
+            <button class="exclude-head" id="btn-toggle-exclude-pool">
+              <span>剔除隔离池（含纯白页/业务剔除件）</span>
+              <span class="badge-count" id="exclude-count">0</span>
+            </button>
+            <div class="exclude-body hidden" id="exclude-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：相似异常簇一键批确认 ==================== -->
+    <section class="view" id="view-clusters">
+      <div class="clusters-header">
+        <div>
+          <h2>相似异常簇一键批确认</h2>
+          <p class="hint">按 Embedding 向量聚合标黄待复核材料。核对 1 份代表样图后可一键将类别/子目/剔除应用到整簇，并自动跳过已人工锁定件。</p>
+        </div>
+        <div class="cluster-actions">
+          <label class="inline-label">相似度阈值
+            <input type="number" id="cluster-threshold" step="0.02" min="0.5" max="0.99" value="0.86" style="width:70px" />
+          </label>
+          <button class="btn btn-primary" id="btn-refresh-clusters">重新聚合/刷新</button>
+        </div>
+      </div>
+      <div class="clusters-grid" id="clusters-grid">
+        <div class="empty-state">请选择包含已生成 Embedding 的批次。</div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 4：可视化规则热配置中心 ==================== -->
+    <section class="view" id="view-rules">
+      <div class="rules-topbar">
+        <div>
+          <h2>可视化规则热配置中心（rules_default_2018.yaml）</h2>
+          <p class="hint">修改后点击「保存并按新规则重算」即可基于持久化 OCR 与多日期候选秒级重排全批次，严保 <strong>manual_lock</strong> 锁定页不被覆盖。</p>
+        </div>
+        <div class="rules-btns">
+          <select id="rules-history-select" aria-label="规则历史版本">
+            <option value="">历史快照回滚...</option>
+          </select>
+          <button class="btn btn-ghost" id="btn-rules-rollback">回滚选中版本</button>
+          <button class="btn btn-ghost" id="btn-rules-validate">校验规则</button>
+          <button class="btn btn-warn" id="btn-rules-save">仅保存</button>
+          <button class="btn btn-primary" id="btn-rules-save-recompute">保存并按新规则重算</button>
+        </div>
+      </div>
+
+      <div class="rules-grid">
+        <div class="card">
+          <div class="card-head"><h3>一、编号模板与多日期排位策略</h3></div>
+          <div class="form-row two-col">
+            <div>
+              <label>默认编号模板</label>
+              <input type="text" id="rule-num-default" value="{cat}-{seq}" />
+              <div class="field-tip"><code>{cat}</code>=大类号(1~10)，<code>{seq}</code>=类内份序号。未配子目时采用此格式，例：第6类第1份 → <code>6-1</code></div>
+            </div>
+            <div>
+              <label>二级子目编号模板</label>
+              <input type="text" id="rule-num-sub" value="{cat}-{sub_idx}-{seq}" />
+              <div class="field-tip"><code>{sub_idx}</code>=子目序号。材料命中当前大类的二级子目时启用，例：4-1 第1份 → <code>4-1-1</code></div>
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div>
+              <label>三级编号模板</label>
+              <input type="text" id="rule-num-three" value="{cat}-{seq}-{page_seq}" />
+              <div class="field-tip"><code>{page_seq}</code>=页序号。仅对右侧指定的「三级编号大类」按页展开编号，例 → <code>6-1-1</code></div>
+            </div>
+            <div>
+              <label>启用三级编号的大类（逗号分隔，如 6,9）</label>
+              <input type="text" id="rule-num-three-cats" placeholder="留空表示默认两级" />
+              <div class="field-tip">需要逐页编号的大类才填此项（两级=只编到份，三级=编到页）；常规归档留空即可</div>
+            </div>
+          </div>
+          <div class="rule-preview-box">
+            实时预览：<code id="rule-num-preview">6-1 | 4-1-1 | 6-1-1</code>
+          </div>
+          <div class="form-row two-col" style="margin-top:12px">
+            <div>
+              <label>同页多日期取值优先级</label>
+              <select id="rule-multi-date">
+                <option value="final_approval_then_latest">最终审批日期优先（次选最晚）</option>
+                <option value="latest">最晚落款日期</option>
+                <option value="execution">执行/生效日期优先</option>
+                <option value="meeting">会议/表决日期优先</option>
+                <option value="hr">人事部门意见日期优先</option>
+                <option value="department">部门意见日期优先</option>
+                <option value="earliest">最早日期</option>
+              </select>
+            </div>
+            <div>
+              <label>无日期材料兜底排位</label>
+              <select id="rule-missing-date">
+                <option value="end_and_flag">置本类末尾并标黄待复核</option>
+                <option value="end">置本类末尾</option>
+                <option value="start">置本类开头</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rule-respect-lock" checked />
+              重算时严格保护人工锁定页/份（manual_lock）
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>二、业务剔除词与单位专属抬头词</h3></div>
+          <div class="form-row">
+            <label>标题级剔除规则（每行一条：<code>关键词 | 剔除理由</code>）</label>
+            <textarea id="rule-drop-titles" rows="7" placeholder="思想汇报 | 按本单位口径：思想汇报不归档"></textarea>
+          </div>
+          <div class="form-row">
+            <label>单位专属/二字白名单（逗号分隔）</label>
+            <input type="text" id="rule-two-char-whitelist" placeholder="自传, 奖状" />
+          </div>
+          <div class="form-row">
+            <label>第 10 类置首锚点（逗号分隔）</label>
+            <input type="text" id="rule-cat10-first" />
+          </div>
+          <div class="form-row">
+            <label>第 10 类置末锚点（逗号分隔）</label>
+            <input type="text" id="rule-cat10-last" />
+          </div>
+        </div>
+
+        <div class="card span-2">
+          <div class="card-head">
+            <div>
+              <h3>三、十大类二级子目自定义配置（点击大类展开）</h3>
+              <p class="hint" style="margin-top:2px">1–10 任意大类均可自定义二级子目；默认折叠，展开后使用卡片内 <strong>+ 新增子目</strong> 按钮添加。未配置子目的大类直接按两级编号归档。</p>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-xs btn-ghost" id="btn-subcat-expand-all">展开全部</button>
+              <button type="button" class="btn btn-xs btn-ghost" id="btn-subcat-collapse-all">折叠全部</button>
+            </div>
+          </div>
+          <div class="subcat-accordion-list" id="subcat-editor"></div>
+        </div>
+
+        <div class="card span-2">
+          <div class="card-head">
+            <h3>四、高级 YAML 原文（与上方可视化表单双向同步）</h3>
+            <button class="btn btn-xs btn-ghost" id="btn-toggle-raw-yaml">展开/收起</button>
+          </div>
+          <textarea id="rule-raw-yaml" class="code-textarea hidden" rows="16"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 右键上下文菜单 -->
+  <div class="context-menu hidden" id="context-menu"></div>
+
+  <!-- 通用模态框：修改材料属性（类别/子目/编号/题名/日期/锁定） -->
+  <div class="modal-backdrop hidden" id="modal-edit-material">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="edit-modal-title">编辑材料属性</h3>
+        <button class="modal-close" data-close="modal-edit-material">×</button>
+      </div>
+      <form id="form-edit-material" class="modal-body">
+        <div class="form-row two-col">
+          <div>
+            <label>十大类</label>
+            <select id="edit-cat-no"></select>
+          </div>
+          <div>
+            <label>二级子目（当前大类已配子目时可选）</label>
+            <select id="edit-sub-cat"></select>
+          </div>
+        </div>
+        <div class="form-row two-col">
+          <div>
+            <label>选择式编号（如 6-1 / 4-1-1 / 6-1-1）</label>
+            <input type="text" id="edit-archive-code" placeholder="留空由规则自动编号" />
+          </div>
+          <div>
+            <label>落款日期（YYYY-MM-DD）</label>
+            <input type="text" id="edit-doc-date" placeholder="例如：2023-06-15" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>材料规范题名</label>
+          <input type="text" id="edit-title" required />
+        </div>
+        <div class="form-row two-col">
+          <div>
+            <label>跟随状态</label>
+            <select id="edit-follow-status">
+              <option value="none">独立/正常</option>
+              <option value="suspected">疑似跟随</option>
+              <option value="confirmed">已确认跟随</option>
+            </select>
+          </div>
+          <div>
+            <label>锁定保护</label>
+            <select id="edit-lock-level">
+              <option value="0">未锁定</option>
+              <option value="1">黄锁（锁定类别与题名）</option>
+              <option value="2">红锁（完全锁定不可重算覆盖）</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="modal-edit-material">取消</button>
+          <button type="submit" class="btn btn-primary">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 双轨导出弹窗 -->
+  <div class="modal-backdrop hidden" id="modal-export">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3>双轨无损导出</h3>
+        <button class="modal-close" data-close="modal-export">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-warning hidden" id="export-foreign-warning"></div>
+        <div class="form-row two-col">
+          <div>
+            <label>导出范围</label>
+            <select id="export-scope">
+              <option value="batch">全批次所有人员</option>
+              <option value="person">仅当前选中人员</option>
+            </select>
+          </div>
+          <div>
+            <label>异人安全门禁</label>
+            <label class="checkbox-label" style="margin-top:8px">
+              <input type="checkbox" id="export-allow-unconfirmed" />
+              强制放行未确认异人串页（并写入警告台账）
+            </label>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="export-output-dir">导出目标文件夹（可选，记住上次路径）</label>
+          <div class="export-dir-row">
+            <input type="text" id="export-output-dir" placeholder="留空则默认导出至程序目录 exports/&lt;批次名称&gt;/" />
+            <button type="button" class="btn btn-ghost" id="btn-pick-export-dir">浏览选择…</button>
+          </div>
+          <div class="export-dir-tip">
+            留空默认导出至程序目录 <code>exports/&lt;批次名称&gt;/</code>；填写或浏览选择后，系统将自动新建 <code>&lt;所选目录&gt;/&lt;批次名称&gt;/</code> 存放本次结果。
+          </div>
+        </div>
+        <div class="export-tracks">
+          <label class="track-card">
+            <input type="checkbox" id="export-track-paper" checked />
+            <div>
+              <strong>轨道 A：纸质整档包</strong>
+              <p>输出 UTF-8 BOM 四表（卷内目录、页码对照表、分拣作业单、剔除清单）+ 按大类/子目分层排序图片（同盘硬链接零额外空间）。</p>
+            </div>
+          </label>
+          <label class="track-card">
+            <input type="checkbox" id="export-track-pdf" checked />
+            <div>
+              <strong>轨道 B：电子归档多页 PDF</strong>
+              <p>按 人员/十大类/[子目]/档号_题名.pdf 使用 img2pdf 无损封装（旋转页先转正）+ 总台账 archive_manifest.csv。</p>
+            </div>
+          </label>
+        </div>
+        <div class="export-result hidden" id="export-result"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="modal-export">关闭</button>
+          <button type="button" class="btn btn-primary" id="btn-run-export">开始导出</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 转给另一人弹窗（仅逻辑划转，绝不改动物理原图） -->
+  <div class="modal-backdrop hidden" id="modal-transfer-person">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>转给另一人（逻辑划转）</h3>
+        <button class="modal-close" data-close="modal-transfer-person">×</button>
+      </div>
+      <form id="form-transfer-person" class="modal-body">
+        <div class="transfer-notice">
+          <strong>原图只读保障：</strong>仅调整数据库中的归档归属与导出结果，<strong>绝不改动物理原图</strong>。划转后自动重算双方档号与异常计数。
+        </div>
+        <div class="transfer-summary" id="transfer-summary-box"></div>
+        <div class="form-row">
+          <label>目标人员（本批次其他人员，已按检出姓名智能预选）</label>
+          <select id="transfer-target-person" required></select>
+        </div>
+        <div class="form-row hidden" id="transfer-all-foreign-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="transfer-all-foreign" />
+            <span id="transfer-all-foreign-label">将该卷全部异人页一并划转给目标人员</span>
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="modal-transfer-person">取消</button>
+          <button type="submit" class="btn btn-primary" id="btn-confirm-transfer">确认划转</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast 通知容器 -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

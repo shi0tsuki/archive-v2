@@ -1,0 +1,36 @@
+# 干部人事档案智能整档 V2.0 运行时依赖（按实机 pip freeze 固化版本）
+
+# Web
+fastapi==0.168.4
+uvicorn==0.58.0
+python-multipart==0.0.37
+pydantic==2.14.4
+
+# GPU 推理
+onnxruntime-gpu==1.26.0
+nvidia-cuda-runtime-cu12==12.9.79
+nvidia-cublas-cu12==12.9.2.10
+nvidia-cudnn-cu12==9.29.0.40
+nvidia-cuda-nvrtc-cu12==12.9.86
+nvidia-cufft-cu12==11.4.1.4
+
+# OCR/图像
+rapidocr==3.10.1
+opencv-python-headless==4.14.0.94
+pillow==13.0.0
+numpy==2.5.5
+pyclipper==1.4.0
+shapely==2.2.0
+
+# 向量/重排
+tokenizers==0.23.3
+
+# PDF
+img2pdf==0.6.3
+pikepdf==10.18.5
+
+# 配置/校验/工具
+PyYAML==6.0.5
+jsonschema==4.26.0
+httpx==0.29.0
+tqdm==4.70.2

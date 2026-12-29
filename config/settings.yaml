@@ -1,0 +1,69 @@
+# 干部人事档案 V2.0 主工程运行配置（固化 P0 实测最优参数）
+version: "2.0.0"
+
+paths:
+  # 相对于仓库根目录，支持环境变量 ARCHIVE_P0_ROOT 覆盖
+  p0_asset_root: "runtime"
+  workspaces_dir: "workspaces"
+  rules_yaml: "config/rules_default_2018.yaml"
+  rules_history_dir: "config/rules_history"
+  schema_json: "config/classification.schema.json"
+
+ocr:
+  variant: "ppv5_mobile"
+  use_cls: false
+  cudnn_conv_algo_search: "HEURISTIC"
+  arena_extend_strategy: "kSameAsRequested"
+  gpu_mem_limit_mb: 3584
+  decode_prefetch_workers: 4
+  prefetch_queue_size: 8
+  thumb_max_side: 360
+  thumb_jpeg_quality: 78
+  enable_osd: true
+
+embedding:
+  model_subdir: "models/embedding/bge-small-zh-v1.5/onnx/model.onnx"
+  max_length: 512
+  batch_size: 16
+
+reranker:
+  model_subdir: "models/reranker/bge-reranker-v2-m3-ONNX/onnx/model_fp16.onnx"
+  max_length: 384
+  batch_size: 8
+
+llm:
+  model_subdir: "models/llm/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+  host: "127.0.0.1"
+  port: 8080
+  ctx_size: 24576
+  slots: 4
+  batch_size: 1024
+  ubatch_size: 512
+  kv_type: "q8_0"
+  flash_attn: true
+  cache_reuse: 256
+  kv_unified: true
+  max_tokens: 1536
+  temperature: 0.1
+  presence_penalty: 0.0
+  # 整份合并文本送审长度预算（保障首尾兼顾且严守每槽 6144 tokens 上限）
+  max_material_chars: 3200
+  head_keep_chars: 1800
+  tail_keep_chars: 1200
+
+reorder:
+  l2_attach_threshold: 0.48
+  l2_ambiguous_margin: 0.08
+  l3_low_edge_threshold: 0.45
+  enable_l4_llm: true
+
+vlm_fallback:
+  enabled: false
+  low_ocr_conf_threshold: 0.72
+  high_red_seal_ratio: 0.035
+
+server:
+  host: "127.0.0.1"
+  port: 8090
+  vram_settle_tolerance_mib: 400.0
+  vram_settle_timeout_s: 30.0
